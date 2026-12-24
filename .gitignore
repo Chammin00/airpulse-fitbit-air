@@ -1,0 +1,25 @@
+# Gradle & Android Build Artifacts
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+
+# Secrets & Environment
+.env
+.env.*
+
+# Editor & OS Files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
