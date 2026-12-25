@@ -122,6 +122,9 @@ data class UserConfig(
     val showWorkoutsCard: Boolean = true,
     val showCoachBanner: Boolean = true,
     val lockScreenPillEnabled: Boolean = false,
+    val stepMilestoneEnabled: Boolean = true,
+    val stepMilestoneInterval: Int = 300,
+    val stepMilestoneLiveWatch: Boolean = false,
     val geminiApiKey: String = ""
 )
 

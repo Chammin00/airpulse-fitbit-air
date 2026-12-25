@@ -14,6 +14,7 @@ import com.airpulse.fitbit.data.ScoringEngine
 import com.airpulse.fitbit.data.TelemetrySnapshot
 import com.airpulse.fitbit.data.UserConfig
 import com.airpulse.fitbit.widget.AirPulseWidgetUpdater
+import com.airpulse.fitbit.widget.StepMilestoneEngine
 import com.airpulse.fitbit.widget.TelemetryNotificationManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -71,6 +72,18 @@ class AirPulseViewModel(application: Application) : AndroidViewModel(application
             TelemetryNotificationManager.showOrUpdate(app, snapshot, scores)
         } else {
             TelemetryNotificationManager.dismiss(app)
+        }
+        StepMilestoneEngine.syncBackgroundSchedules(app, config)
+        if (!snapshot.isDemoData) {
+            StepMilestoneEngine.evaluateAndNotify(app, snapshot.steps, config)
+        }
+    }
+
+    fun sendTestStepMilestone() {
+        val s = _uiState.value
+        StepMilestoneEngine.evaluateAndNotify(app, s.snapshot.steps, s.config, forceTest = true)
+        _uiState.update {
+            it.copy(statusNote = "Sent test ${s.config.stepMilestoneInterval}-step notification!")
         }
     }
 

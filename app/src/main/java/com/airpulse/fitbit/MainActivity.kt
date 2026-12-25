@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -71,14 +72,22 @@ fun AirPulseApp(vm: AirPulseViewModel = viewModel()) {
         vm.onPermissionsResult(granted)
     }
 
+    var pendingNotifAction by rememberSaveable { mutableStateOf("") }
+
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        vm.updateConfig { copy(lockScreenPillEnabled = granted) }
+        when (pendingNotifAction) {
+            "PILL" -> vm.updateConfig { copy(lockScreenPillEnabled = granted) }
+            "MILESTONE" -> vm.updateConfig { copy(stepMilestoneEnabled = granted) }
+            "LIVE_WALK" -> vm.updateConfig { copy(stepMilestoneLiveWatch = granted) }
+            "TEST_STEP" -> if (granted) vm.sendTestStepMilestone()
+        }
+        pendingNotifAction = ""
     }
 
     val requestHcPermissions = {
-        hcPermissionLauncher.launch(HealthConnectManager.REQUIRED_PERMISSIONS)
+        hcPermissionLauncher.launch(HealthConnectManager.REQUEST_PERMISSIONS_WITH_BACKGROUND)
     }
 
     val tabs = listOf(
@@ -143,9 +152,34 @@ fun AirPulseApp(vm: AirPulseViewModel = viewModel()) {
                         onToggleDemoMode = { vm.toggleDemoMode(it) },
                         onToggleLockScreenPill = { enabled ->
                             if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                pendingNotifAction = "PILL"
                                 notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
                                 vm.updateConfig { copy(lockScreenPillEnabled = enabled) }
+                            }
+                        },
+                        onToggleStepMilestones = { enabled ->
+                            if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                pendingNotifAction = "MILESTONE"
+                                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                vm.updateConfig { copy(stepMilestoneEnabled = enabled) }
+                            }
+                        },
+                        onToggleLiveWalkWatch = { enabled ->
+                            if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                pendingNotifAction = "LIVE_WALK"
+                                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                vm.updateConfig { copy(stepMilestoneLiveWatch = enabled) }
+                            }
+                        },
+                        onTestStepAlert = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                pendingNotifAction = "TEST_STEP"
+                                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                vm.sendTestStepMilestone()
                             }
                         },
                         onForceRefreshWidgets = { vm.forceRefreshWidgets() },

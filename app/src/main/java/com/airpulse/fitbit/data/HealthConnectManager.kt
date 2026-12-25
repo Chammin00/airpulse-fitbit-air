@@ -33,6 +33,9 @@ class HealthConnectManager(private val context: Context) {
             HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
             HealthPermission.getReadPermission(ExerciseSessionRecord::class)
         )
+
+        val REQUEST_PERMISSIONS_WITH_BACKGROUND = REQUIRED_PERMISSIONS +
+            HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
     }
 
     fun getStatus(): HealthConnectStatus {
@@ -56,6 +59,21 @@ class HealthConnectManager(private val context: Context) {
             granted.containsAll(REQUIRED_PERMISSIONS)
         } catch (_: Exception) {
             false
+        }
+    }
+
+    suspend fun readTodayStepsOnly(): Long? {
+        val client = clientOrNull() ?: return null
+        val now = Instant.now()
+        val zone = ZoneId.systemDefault()
+        val startOfDay = LocalDate.now(zone).atStartOfDay(zone).toInstant()
+        return try {
+            val records = client.readRecords(
+                ReadRecordsRequest(StepsRecord::class, TimeRangeFilter.between(startOfDay, now))
+            ).records
+            records.sumOf { it.count }
+        } catch (_: Exception) {
+            null
         }
     }
 

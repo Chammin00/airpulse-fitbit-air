@@ -29,6 +29,9 @@ class ConfigRepository(context: Context) {
             showWorkoutsCard = prefs.getBoolean("showWorkoutsCard", true),
             showCoachBanner = prefs.getBoolean("showCoachBanner", true),
             lockScreenPillEnabled = prefs.getBoolean("lockScreenPillEnabled", false),
+            stepMilestoneEnabled = prefs.getBoolean("stepMilestoneEnabled", true),
+            stepMilestoneInterval = prefs.getInt("stepMilestoneInterval", 300),
+            stepMilestoneLiveWatch = prefs.getBoolean("stepMilestoneLiveWatch", false),
             geminiApiKey = prefs.getString("geminiApiKey", "") ?: ""
         )
     }
@@ -53,6 +56,9 @@ class ConfigRepository(context: Context) {
             .putBoolean("showWorkoutsCard", config.showWorkoutsCard)
             .putBoolean("showCoachBanner", config.showCoachBanner)
             .putBoolean("lockScreenPillEnabled", config.lockScreenPillEnabled)
+            .putBoolean("stepMilestoneEnabled", config.stepMilestoneEnabled)
+            .putInt("stepMilestoneInterval", config.stepMilestoneInterval)
+            .putBoolean("stepMilestoneLiveWatch", config.stepMilestoneLiveWatch)
             .putString("geminiApiKey", config.geminiApiKey)
             .apply()
     }
@@ -76,6 +82,18 @@ class ConfigRepository(context: Context) {
             .putString("autonomicBadge", cache.autonomicBadge)
             .putBoolean("isDemo", cache.isDemo)
             .putString("syncedLabel", cache.syncedLabel)
+            .apply()
+    }
+
+    fun getLastNotifiedMilestone(dateKey: String): Long {
+        val savedDate = prefs.getString("milestone_date", "")
+        return if (savedDate == dateKey) prefs.getLong("milestone_steps", 0L) else 0L
+    }
+
+    fun saveLastNotifiedMilestone(dateKey: String, steps: Long) {
+        prefs.edit()
+            .putString("milestone_date", dateKey)
+            .putLong("milestone_steps", steps)
             .apply()
     }
 

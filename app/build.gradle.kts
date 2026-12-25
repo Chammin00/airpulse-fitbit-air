@@ -12,8 +12,8 @@ android {
         applicationId = "com.airpulse.fitbit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -70,4 +70,7 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Background periodic step milestone checks
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

@@ -116,6 +116,7 @@ object AirPulseWidgetUpdater {
                         if (snap != null) {
                             val scores = ScoringEngine.compute(snap, cfg)
                             repo.saveWidgetCache(ScoringEngine.toWidgetCache(snap, cfg, scores))
+                            StepMilestoneEngine.evaluateAndNotify(context, snap.steps, cfg)
                             if (cfg.lockScreenPillEnabled) {
                                 TelemetryNotificationManager.showOrUpdate(context, snap, scores)
                             }

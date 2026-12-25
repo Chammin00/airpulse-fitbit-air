@@ -816,6 +816,9 @@ fun CustomizeScreen(
     onUpdateConfig: (UserConfig.() -> UserConfig) -> Unit,
     onToggleDemoMode: (Boolean) -> Unit,
     onToggleLockScreenPill: (Boolean) -> Unit,
+    onToggleStepMilestones: (Boolean) -> Unit,
+    onToggleLiveWalkWatch: (Boolean) -> Unit,
+    onTestStepAlert: () -> Unit,
     onForceRefreshWidgets: () -> Unit,
     onRequestPermissions: () -> Unit,
     onSyncNow: () -> Unit,
@@ -896,6 +899,68 @@ fun CustomizeScreen(
                             onCheckedChange = onToggleDemoMode,
                             colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = accent.primary)
                         )
+                    }
+                }
+            }
+        }
+
+        // 1.4 Step Milestone Notifications (Every 300 Steps)
+        item {
+            TelemetryCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("STEP MILESTONE ALERTS", color = accent.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Notify Every ${cfg.stepMilestoneInterval} Steps", color = AirColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text("Background Health Connect check every 15 min + instant on sync", color = AirColors.TextSecondary, fontSize = 11.sp)
+                        }
+                        Switch(
+                            checked = cfg.stepMilestoneEnabled,
+                            onCheckedChange = onToggleStepMilestones,
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = accent.primary)
+                        )
+                    }
+
+                    LabeledSlider(
+                        label = "Milestone Interval",
+                        valueLabel = "Every ${cfg.stepMilestoneInterval} steps",
+                        value = cfg.stepMilestoneInterval.toFloat(),
+                        range = 100f..2000f,
+                        accent = accent.primary,
+                        onChange = { v ->
+                            val snapped = ((v / 100f).roundToInt() * 100).coerceIn(100, 2000)
+                            onUpdateConfig { copy(stepMilestoneInterval = snapped) }
+                        }
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Live Walk Watcher (60s Check)", color = AirColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text("Keeps a lightweight service running to alert faster during walks", color = AirColors.TextSecondary, fontSize = 11.sp)
+                        }
+                        Switch(
+                            checked = cfg.stepMilestoneLiveWatch,
+                            onCheckedChange = onToggleLiveWalkWatch,
+                            enabled = cfg.stepMilestoneEnabled,
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = accent.secondary)
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onTestStepAlert,
+                        border = BorderStroke(1.dp, accent.primary.copy(alpha = 0.5f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Send Test ${cfg.stepMilestoneInterval}-Step Notification", color = accent.primary, fontSize = 12.sp)
                     }
                 }
             }
